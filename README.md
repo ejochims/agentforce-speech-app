@@ -6,7 +6,7 @@
 
 ---
 
-## Why I Built This
+## Why I built this
 
 Agentforce lets users ask questions of their CRM and update it in natural language. This app adds voice: you speak to your agent and it answers out loud, hands-free, on any device. A field rep can log notes after a customer visit without touching a keyboard. A support agent can pull case history mid-call by asking for it. A manager can check pipeline status on the way to a meeting.
 
@@ -22,7 +22,7 @@ I built it for my own use across enterprise deals in manufacturing, retail, auto
 
 ---
 
-## What It Does
+## What it does
 
 - **Voice-first conversation** with any Salesforce Agentforce Service Agent via the Agentforce API
 - **Streaming responses with early TTS**: SSE streaming begins playing the first complete sentence via TTS before the full response arrives, reducing perceived latency
@@ -69,7 +69,7 @@ Tests (Vitest)
 
 ## SE Guide
 
-For a deep dive on architecture, data flow, agent types, customization, demo talking points, customer Q&A, troubleshooting, and development setup, see [`SE_GUIDE.md`](./SE_GUIDE.md).
+For more on architecture, data flow, agent types, customization, demo talking points, customer Q&A, troubleshooting, and development setup, see [`SE_GUIDE.md`](./SE_GUIDE.md).
 
 ---
 
@@ -82,7 +82,7 @@ You'll need:
 
 **Total setup time: ~30–45 minutes**
 
-### Credentials You'll Gather
+### Credentials you'll gather
 
 | Variable | Source |
 |---|---|
@@ -98,7 +98,7 @@ You'll need:
 
 ---
 
-## Part 1: Salesforce Org Setup
+## Part 1: Salesforce org setup
 
 ### Enable Einstein
 
@@ -120,7 +120,7 @@ You'll need:
 4. Open the agent and copy the Agent ID from the URL (the string after the last `/`, starts with `0Xx`)
 5. Save as `SALESFORCE_AGENT_ID`
 
-### Get Your Domain URL
+### Get your domain URL
 
 1. Setup → **My Domain**
 2. Copy your full domain URL (e.g. `https://your-domain.my.salesforce.com`)
@@ -128,9 +128,9 @@ You'll need:
 
 ---
 
-## Part 2: Connected App for Agentforce API
+## Part 2: Connected app for the Agentforce API
 
-### Create the App
+### Create the app
 
 1. Setup → **External Client Apps** → **Settings**
 2. Enable **Allow access to External Client App consumer secrets via REST API**
@@ -149,21 +149,21 @@ You'll need:
 - **Uncheck:** Require PKCE, Require Secret for Web Server Flow, Require Secret for Refresh Token Flow
 - **Check:** Enable Client Credentials Flow, Issue JWT-based access tokens
 
-### Configure Policies
+### Configure policies
 
 1. From the app → **Manage** → **Edit Policies**
 2. **Permitted Users:** Admin approved users are pre-authorized
 3. **Client Credentials Flow → Run As:** Select a system integration user
 4. Save
 
-### Get Credentials
+### Get credentials
 
 1. Setup → App Manager → find your app → **View** → **Manage Consumer Details**
 2. Verify identity, then copy:
    - Consumer Key → save as `SALESFORCE_CONSUMER_KEY`
    - Consumer Secret → save as `SALESFORCE_CONSUMER_SECRET`
 
-### Connect App to Your Agent
+### Connect the app to your agent
 
 1. Setup → **Agentforce Agents** → your agent → **Open in Builder**
 2. **Connections** tab → turn on updated connections experience
@@ -172,7 +172,7 @@ You'll need:
 
 > Without this step, all API calls will fail with auth errors.
 
-### Grant User Access
+### Grant user access
 
 1. Setup → **Permission Sets** → **New**
 2. Name it (e.g. "Agentforce Voice Connect App Permissions") → Save
@@ -181,9 +181,9 @@ You'll need:
 
 ---
 
-## Part 3: External Client App for Speech Foundations API
+## Part 3: External client app for the Speech Foundations API
 
-### Create the App
+### Create the app
 
 1. Setup → **External Client App Manager** → **New**
 2. Name it, add your email, keep **Distribution State: Local**
@@ -195,13 +195,13 @@ You'll need:
 - **Check:** Enable Client Credentials Flow, Issue JWT-based access tokens
 - **Uncheck:** Require PKCE
 
-### Configure Policies
+### Configure policies
 
 1. Edit the app → **OAuth Policies** → **Client Credentials Flow**
 2. Enable, set **Run As** to your integration user
 3. Enable JWT-based access tokens → Save
 
-### Get Credentials
+### Get credentials
 
 1. External Client App Manager → your app → **Settings** → **OAuth Settings** → **Consumer Key and Secret**
 2. Copy:
@@ -212,7 +212,7 @@ You'll need:
 
 ## Part 4: Deploy to Heroku
 
-### Click Deploy
+### Click deploy
 
 Click the **Deploy to Heroku** button at the top of this README.
 
@@ -221,7 +221,7 @@ Click the **Deploy to Heroku** button at the top of this README.
 1. Choose an app name and region
 2. Fill in all environment variables from your credentials checklist above
 
-> ⚠️ Both domain URLs **must** include `https://`, e.g. `https://your-domain.my.salesforce.com`
+> Both domain URLs must include `https://`, e.g. `https://your-domain.my.salesforce.com`
 
 ### Deploy
 
@@ -240,7 +240,7 @@ Click **Deploy app** → build takes 2–3 minutes. PostgreSQL provisions automa
 
 ---
 
-## Managing Your Deployment
+## Managing your deployment
 
 All management tasks work from the Heroku web dashboard at [dashboard.heroku.com](https://dashboard.heroku.com).
 
@@ -267,7 +267,7 @@ All management tasks work from the Heroku web dashboard at [dashboard.heroku.com
 
 ---
 
-## Deploy Another Instance
+## Deploy another instance
 
 Click **Deploy to Heroku** again. Each deployment is fully independent with its own database. To demo a different agent, deploy a new instance and change only `SALESFORCE_AGENT_ID`.
 
@@ -277,6 +277,3 @@ Click **Deploy to Heroku** again. Each deployment is fully independent with its 
 
 See [`SE_GUIDE.md`](./SE_GUIDE.md) for development setup, project structure, and contribution guidelines. Issues and PRs welcome.
 
----
-
-*Built for enterprise AI demos that need to land in the room.*

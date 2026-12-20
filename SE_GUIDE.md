@@ -69,11 +69,11 @@ Database (PostgreSQL via Drizzle ORM)
 
 **SSE streaming with graceful fallback.** `/api/agentforce/stream` exposes Agentforce responses as Server-Sent Events. If the SSE endpoint is unavailable or returns an error, the client transparently falls back to the blocking `/api/agentforce` endpoint. Conversation expiry (404) triggers automatic session recovery.
 
-**Early TTS latency optimization.** The streaming client watches for the first complete sentence (`.`, `!`, `?`) and fires TTS immediately. Users hear audio start while generation continues — cutting perceived latency significantly.
+**Early TTS latency optimization.** The streaming client watches for the first complete sentence (`.`, `!`, `?`) and fires TTS immediately. Users hear audio start while the rest of the response is still being generated.
 
 **Dual independent OAuth2 connections.** Agentforce API and Speech Foundations each use separate Connected Apps with their own client credentials, minimal scopes, and independent token caching. Credentials are never exposed to the frontend.
 
-**Agent Transparency Panel.** Collapsible sidebar (bottom sheet on mobile) showing per-request pipeline timing, Agentforce session IDs, message type breakdowns, and expandable raw API responses — built for technical demo reviews.
+**Agent Transparency Panel.** Collapsible sidebar (bottom sheet on mobile) showing per-request pipeline timing, Agentforce session IDs, message type breakdowns, and expandable raw API responses. It's meant for technical reviews.
 
 **iOS Safari audio handling.** `unlockAudioForSafari()` fires on `onBeforeRecording` to unlock the audio context during the user gesture. A single "blessed" `HTMLAudioElement` ref is reused for TTS playback to avoid autoplay restrictions.
 
@@ -83,17 +83,17 @@ Database (PostgreSQL via Drizzle ORM)
 
 ## How It Works
 
-### Complete Voice Interaction — Step by Step
+### Complete Voice Interaction: Step by Step
 
-**Step 1 — User presses mic button**
+**Step 1: User presses mic button**
 
 Frontend starts `MediaRecorder` (WebM/Opus; M4A fallback on Safari), displays blue animation, buffers audio chunks.
 
-**Step 2 — User releases mic button**
+**Step 2: User releases mic button**
 
 Frontend finalizes the audio blob, POSTs it as multipart to `/api/stt`, shows amber "processing" animation.
 
-**Step 3 — Backend transcribes speech**
+**Step 3: Backend transcribes speech**
 
 ```
 SpeechFoundationsClient
@@ -105,7 +105,7 @@ SpeechFoundationsClient
 
 Headers: `Authorization: Bearer {token}`, `x-sfdc-app-context: EinsteinGPT`, `x-client-feature-id: external-edc`
 
-**Step 4 — Backend sends to Agentforce**
+**Step 4: Backend sends to Agentforce**
 
 ```
 AgentforceClient
@@ -116,7 +116,7 @@ AgentforceClient
   → streams SSE chunks or returns blocking JSON
 ```
 
-**Step 5 — Backend synthesizes speech**
+**Step 5: Backend synthesizes speech**
 
 ```
 SpeechFoundationsClient
@@ -127,11 +127,11 @@ SpeechFoundationsClient
   → decoded to Buffer, streamed to frontend as audio/mpeg
 ```
 
-**Step 6 — Frontend plays audio**
+**Step 6: Frontend plays audio**
 
 Receives audio blob, plays via reused `HTMLAudioElement`, shows green animation. Text appears in conversation UI simultaneously.
 
-**Step 7 — Save to database**
+**Step 7: Save to database**
 
 Conversation row created (UUID), user turn inserted, agent turn inserted, Agentforce `session_id` stored for context continuity across subsequent messages.
 
@@ -197,8 +197,8 @@ CREATE TABLE settings (
 ```
 
 Two distinct "session" concepts:
-- **Conversation ID** (UUID) — app-level, stored in browser `localStorage`, persists across page loads
-- **Agentforce Session ID** — Salesforce API-level, stored in `conversations.session_id`, reused across turns for context continuity
+- **Conversation ID** (UUID): app-level, stored in browser `localStorage`, persists across page loads
+- **Agentforce Session ID**: Salesforce API-level, stored in `conversations.session_id`, reused across turns for context continuity
 
 ---
 
@@ -261,16 +261,16 @@ event: error   data: {"error": "message"}
 ### Voice Interaction
 - Press-and-hold mic to record; release to send
 - Speech-to-Text via Salesforce Speech Foundations (ElevenLabs Scribe v1)
-- SSE streaming responses with early TTS — first sentence plays before full response arrives
+- SSE streaming responses with early TTS, so the first sentence plays before full response arrives
 - Text-to-Speech via ElevenLabs voices through Speech Foundations (~75ms latency)
 - Text input fallback for noisy environments
 
 ### User Interface
-- **Voice-Only Mode** — minimal UI, large mic button, state-driven animations; ideal for live demos
-- **Conversation View Mode** — full chat bubble history with timestamps; ideal for technical reviews
-- **Agent Transparency Panel** — real-time pipeline timing, session IDs, raw API response viewer
-- **Audio toggle** — mute/unmute voice responses; preference persists
-- **Dark mode** — available via Settings
+- **Voice-Only Mode**: minimal UI, large mic button, state-driven animations. Use it for live demos.
+- **Conversation View Mode**: full chat bubble history with timestamps. Use it for technical reviews.
+- **Agent Transparency Panel**: real-time pipeline timing, session IDs, raw API response viewer
+- **Audio toggle**: mute/unmute voice responses; preference persists
+- **Dark mode**: available via Settings
 
 ### PWA
 - Installable: iOS (Safari → Add to Home Screen), Android (Chrome → Install app), desktop
@@ -285,7 +285,7 @@ event: error   data: {"error": "message"}
 
 ## Agent Types: Service vs. Employee
 
-**TL;DR:** This prototype uses **Agentforce Service Agent** — right for demos and customer-facing POCs. Employee Agent requires user-level OAuth and is better for internal tools where per-user record access matters.
+**TL;DR:** This prototype uses **Agentforce Service Agent**, which suits demos and customer-facing POCs. Employee Agent requires user-level OAuth and is better for internal tools where per-user record access matters.
 
 | Aspect | Service Agent (current) | Employee Agent (requires work) |
 |--------|------------------------|-------------------------------|
@@ -308,22 +308,22 @@ event: error   data: {"error": "message"}
 - Compliance requires user-specific audit trails
 
 ### What Employee Agent support would require
-1. OAuth Web Server Flow — replace client credentials with user login + auth code exchange
-2. User session management — store/refresh per-user tokens, login/logout lifecycle
-3. Frontend — login page, OAuth redirect handling, user identity display, logout
-4. Backend — per-user token storage, session middleware, token refresh
-5. DB — link conversations to users, store sessions securely
+1. OAuth Web Server Flow: replace client credentials with user login + auth code exchange
+2. User session management: store/refresh per-user tokens, login/logout lifecycle
+3. Frontend: login page, OAuth redirect handling, user identity display, logout
+4. Backend: per-user token storage, session middleware, token refresh
+5. Database: link conversations to users, store sessions securely
 
 **Estimated effort:** 2–3 days. Standard OAuth (like "Login with Google"), but meaningful architecture addition.
 
 **Positioning for customers:**
-> "This prototype demonstrates voice + AI capabilities with Service Agent — no login friction, deploy in 30 minutes. For internal scenarios where individual permissions matter, Employee Agent support is a standard OAuth implementation — about 2–3 days of work."
+> "This prototype demonstrates voice + AI capabilities with Service Agent. There's no login step, and it deploys in 30 minutes. For internal scenarios where individual permissions matter, Employee Agent support is a standard OAuth implementation, about 2–3 days of work."
 
 ---
 
 ## Customization
 
-### Level 1: No code — Heroku Config Vars
+### Level 1: No code: Heroku Config Vars
 
 **Swap the agent:**
 ```bash
@@ -363,9 +363,9 @@ const { text, voice = 'allison' } = req.query; // change default here
 
 | What | Where |
 |------|-------|
-| Agent name in header | `client/src/components/ChatHeader.tsx` — `agentName` default |
-| PWA name on home screen | `public/manifest.json` — `name`, `short_name`, `description` |
-| Theme/background color | `public/manifest.json` — `theme_color`, `background_color` |
+| Agent name in header | `agentName` default in `client/src/components/ChatHeader.tsx` |
+| PWA name on home screen | `name`, `short_name` and `description` in `public/manifest.json` |
+| Theme/background color | `theme_color` and `background_color` in `public/manifest.json` |
 | App icons | Replace `public/agentforce-icon-192.png` + `agentforce-icon-512.png` (PNG, square) |
 | In-app logo | Replace `public/agentforce-logo.png` |
 
@@ -382,12 +382,12 @@ const { text, voice = 'allison' } = req.query; // change default here
 
 ### Level 3: Salesforce configuration (no code)
 
-Everything the agent knows and can do lives in Salesforce — not in this app.
+Everything the agent knows and can do lives in Salesforce, not in this app.
 
-- **Topics** — what the agent helps with; each has instructions and actions
-- **Instructions** — personality, tone, response length, guardrails
-- **Data sources** — Knowledge articles, Salesforce objects, external APIs
-- **Actions** — Flows, Apex, Platform Events, Quick Actions
+- **Topics**: what the agent helps with; each has instructions and actions
+- **Instructions**: personality, tone, response length, guardrails
+- **Data sources**: Knowledge articles, Salesforce objects, external APIs
+- **Actions**: Flows, Apex, Platform Events, Quick Actions
 
 Setup → Agentforce Agents → your agent → Open in Builder → Activate → Deploy. No app code changes needed.
 
@@ -460,35 +460,35 @@ Employee Agent + Salesforce SSO (see [Agent Types](#agent-types-service-vs-emplo
 
 | Mode | When to use |
 |------|-------------|
-| **Voice-Only** (hide conversation) | Executives — clean, theatrical, immediately understandable |
-| **Hybrid** (show conversation) | Technical reviews — shows persistence and multi-turn context |
-| **Transparency** (open panel) | Technical buyers — real-time pipeline timing, raw API responses |
+| **Voice-Only** (hide conversation) | Executives. It's clean and easy to follow. |
+| **Hybrid** (show conversation) | Technical reviews. It shows saved history and multi-turn context. |
+| **Transparency** (open panel) | Technical buyers. It shows pipeline timing and raw API responses. |
 
 ### Demo flow
 
-1. Open in voice-only mode — most striking first impression
-2. Speak a question — show blue → amber → purple → green progression
-3. Toggle conversation view on — demonstrate persistence and context
-4. Ask a follow-up — show multi-turn memory
-5. Open Transparency Panel — for technical audiences
-6. Mention agent swap — one env var, different industry, same app
+1. Open in voice-only mode.
+2. Ask a question and point out the colors going from blue to amber to purple to green.
+3. Turn on conversation view to show saved history and context.
+4. Ask a follow-up to show that the agent remembers earlier turns.
+5. For technical audiences, open the Transparency Panel.
+6. Mention that one environment variable points the same app at a different agent, for another industry.
 
 ### Talking points
 
 **Opening:**
-> "A production-ready voice interface for Salesforce Agentforce — built 100% on the Salesforce platform, no third-party AI."
+> "This is a voice interface for Salesforce Agentforce. It runs entirely on the Salesforce platform, with no third-party AI."
 
 **Voice quality:**
 > "That's ElevenLabs, delivered through Salesforce Speech Foundations. Premium consumer-grade voice via a simple API call."
 
 **Visual states:**
-> "Blue is listening, amber is transcribing, purple is thinking, green is speaking — four states that make the AI feel alive."
+> "Blue is listening, amber is transcribing, purple is thinking, green is speaking. You always know what the agent is doing."
 
 **Architecture:**
 > "Three API calls: voice to Speech Foundations → text to Agentforce → response back to Speech Foundations. All OAuth-authenticated, all Salesforce."
 
 **Mobile:**
-> "Progressive Web App — installs like a native app on iOS and Android in seconds. No App Store needed."
+> "It's a Progressive Web App, so it installs like a native app on iOS and Android, without the App Store."
 
 **Customization:**
 > "Swap the agent with one environment variable. Different industry, different use case, same app."
@@ -508,19 +508,19 @@ Employee Agent + Salesforce SSO (see [Agent Types](#agent-types-service-vs-emplo
 ## Customer Q&A
 
 **"Is this using OpenAI or ChatGPT?"**
-No — 100% Salesforce platform. Agentforce for AI, Speech Foundations for voice. Your data, your business logic, Salesforce infrastructure.
+No. It runs entirely on the Salesforce platform: Agentforce for AI, Speech Foundations for voice. Your data, your business logic, Salesforce infrastructure.
 
 **"Can it access my Salesforce data?"**
-Yes. The Agentforce agent can query objects, run Flows, call Apex, trigger Platform Events — based on the permissions you configure. This demo uses a basic agent; in production it has full access to whatever you set up.
+Yes. The Agentforce agent can query objects, run Flows, call Apex, and trigger Platform Events, depending on the permissions you configure. This demo uses a basic agent; in production it has full access to whatever you set up.
 
 **"Is voice data secure?"**
-All traffic is HTTPS. Audio is transcribed in real time and discarded — only text is stored. OAuth 2.0 client credentials flow, credentials never reach the frontend. Salesforce Speech Foundations is SOC 2 certified.
+All traffic is HTTPS. Audio is transcribed in real time and discarded. Only text is stored. It uses the OAuth 2.0 client credentials flow, so credentials never reach the frontend. Salesforce Speech Foundations is SOC 2 certified.
 
 **"How much does it cost?"**
 Heroku hosting is ~$10/month (Eco dyno + Postgres Essential). Salesforce API costs depend on your org's Agentforce and Speech Foundations entitlements.
 
 **"Can it work offline?"**
-The PWA shell loads instantly and shows cached conversations offline. New interactions require internet — processing runs in Salesforce cloud.
+The PWA shell loads instantly and shows cached conversations offline. New interactions need a connection, because processing runs in Salesforce.
 
 **"What about languages?"**
 Speech Foundations supports multiple languages for STT and TTS. Agentforce can respond in multiple languages based on agent configuration. The app doesn't limit this.
@@ -529,10 +529,10 @@ Speech Foundations supports multiple languages for STT and TTS. Agentforce can r
 Consumer assistants are general-purpose. This is purpose-built: your CRM data, your business processes, your security policies, in your Salesforce org.
 
 **"Can we customize the UI?"**
-Open source, standard React + TypeScript — brand it, restyle it, white-label it completely.
+Open source, standard React and TypeScript. You can rebrand it completely.
 
 **"Can this work with Employee Agent?"**
-Yes, technically feasible. Currently uses Service Agent (no login required). Employee Agent adds Salesforce OAuth login and per-user session management — standard implementation, about 2–3 days of work.
+Yes, technically feasible. Currently uses Service Agent (no login required). Employee Agent adds Salesforce OAuth login and per-user session management. It's a standard implementation, about 2–3 days of work.
 
 ---
 
@@ -550,7 +550,7 @@ Yes, technically feasible. Currently uses Service Agent (no login required). Emp
 **Common config mistakes:**
 - Extra spaces in config var values
 - Sandbox URL when production is needed (or vice versa)
-- Consumer secret expired — regenerate in Salesforce
+- Consumer secret expired. Regenerate it in Salesforce.
 
 ### During demos
 
@@ -609,7 +609,7 @@ npm run db:push       # Push Drizzle schema (requires DATABASE_URL)
 
 ### Tests
 
-`server/__tests__/` — Vitest in `node` environment. `@shared/` and `@/` path aliases both work.
+Tests are in `server/__tests__/` and run with Vitest in the `node` environment. `@shared/` and `@/` path aliases both work.
 
 **Manual test checklist:**
 - [ ] Voice recording: Chrome desktop, iOS Safari, Android Chrome
@@ -639,7 +639,7 @@ npm run db:push       # Push Drizzle schema (requires DATABASE_URL)
 | Audio playback start | + response length |
 | **Total perceived** | **5–15 sec** |
 
-Early TTS optimization means audio starts playing before the full response is generated — the most impactful latency reduction in the pipeline.
+Early TTS optimization means audio starts playing before the full response is generated. That cuts more latency than any other change in the pipeline.
 
 ### Production metrics to track
 
@@ -663,5 +663,5 @@ Early TTS optimization means audio starts playing before the full response is ge
 [React](https://react.dev) · [TypeScript](https://www.typescriptlang.org/docs/) · [Vite](https://vitejs.dev) · [Tailwind CSS](https://tailwindcss.com) · [shadcn/ui](https://ui.shadcn.com) · [TanStack Query](https://tanstack.com/query) · [Drizzle ORM](https://orm.drizzle.team) · [Heroku Dev Center](https://devcenter.heroku.com)
 
 ### Getting help
-- **GitHub Issues** — bugs and feature requests
-- **Internal Slack** — #agentforce-demos or your team channel
+- **GitHub Issues**: bugs and feature requests
+- **Internal Slack**: #agentforce-demos or your team channel
