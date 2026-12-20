@@ -1,6 +1,6 @@
 # Agentforce Speech App
 
-> A production voice interface for Salesforce Agentforce agents — built by a practitioner, used in enterprise deals.
+> A voice interface for Salesforce Agentforce agents. I use it in customer meetings.
 
 [![Deploy to Heroku](https://www.herokucdn.com/deploy/button.svg)](http://sfdc.co/CGEon)
 
@@ -8,31 +8,31 @@
 
 ## Why I Built This
 
-Agentforce lets users talk to their CRM — ask questions, trigger automations, update records — using natural language. This app gives that capability a voice interface: speak to your agent, get a spoken response, hands-free on any device. A field rep can log notes after a customer visit without touching a keyboard. A support agent can pull case history mid-call by asking for it. A manager can check pipeline status on the way to a meeting.
+Agentforce lets users ask questions of their CRM and update it in natural language. This app adds voice: you speak to your agent and it answers out loud, hands-free, on any device. A field rep can log notes after a customer visit without touching a keyboard. A support agent can pull case history mid-call by asking for it. A manager can check pipeline status on the way to a meeting.
 
-The underlying Agentforce agent handles the business logic. This app makes it accessible by voice, as a native-feeling PWA that installs on iPhone and Android in seconds.
+The underlying Agentforce agent handles the business logic. This app puts a voice front end on it, as a PWA that installs on iPhone and Android.
 
-I built it for my own use across enterprise deals in manufacturing, retail, automotive, energy, and consumer goods — then open-sourced it after watching teammates spend hours standing up their own versions from scratch. The one-click Heroku deploy gets any SE from zero to live demo in under an hour, no command line required.
+I built it for my own use across enterprise deals in manufacturing, retail, automotive, energy, and consumer goods. I open-sourced it after seeing teammates spend hours building their own versions. With the one-click Heroku deploy, an SE can have a working demo in under an hour without using the command line.
 
 ---
 
 | Ready | Listening | Thinking |
 |---|---|---|
-| ![Ready state — tap the mic to start](docs/screenshot-ready.png) | ![Listening state — live waveform, tap to send](docs/screenshot-listening.png) | ![Thinking state — agent processing](docs/screenshot-thinking.png) |
+| ![Ready state: tap the mic to start](docs/screenshot-ready.png) | ![Listening state: live waveform, tap to send](docs/screenshot-listening.png) | ![Thinking state: agent processing](docs/screenshot-thinking.png) |
 
 ---
 
 ## What It Does
 
 - **Voice-first conversation** with any Salesforce Agentforce Service Agent via the Agentforce API
-- **Streaming responses with early TTS** — SSE streaming begins playing the first complete sentence via TTS before the full response arrives, reducing perceived latency
-- **Agent Transparency Panel** — a real-time sidebar showing per-request pipeline timing (STT, agent processing, session creation), Salesforce session IDs, message type breakdowns, and expandable raw API responses; designed for technical reviews and demos
-- **Premium speech quality** — ElevenLabs Scribe v1 for transcription, ElevenLabs Allison for natural TTS, via Salesforce Speech Foundations API
-- **Animated visual feedback** — state-driven ripple effects (blue recording → yellow thinking → green speaking) that make the AI feel alive during demos
-- **PWA** — installs on iPhone and Android as a native app; no App Store required
-- **Conversation history** — PostgreSQL-backed session persistence across interactions
-- **Voice-only mode** — hands-free operation for field demos and accessibility use cases
-- **One-click deploy** — full Heroku deployment via web UI, no CLI required
+- **Streaming responses with early TTS**: SSE streaming begins playing the first complete sentence via TTS before the full response arrives, reducing perceived latency
+- **Agent Transparency Panel**: a real-time sidebar showing per-request pipeline timing (STT, agent processing, session creation), Salesforce session IDs, message type breakdowns, and expandable raw API responses; designed for technical reviews and demos
+- **Speech quality**: ElevenLabs Scribe v1 for transcription, ElevenLabs Allison for natural TTS, via Salesforce Speech Foundations API
+- **Animated visual feedback**: state-driven ripple effects (blue recording → yellow thinking → green speaking) so the audience can follow along in demos
+- **PWA**: installs on iPhone and Android as a native app; no App Store required
+- **Conversation history**: PostgreSQL-backed session persistence across interactions
+- **Voice-only mode**: hands-free operation for field demos and accessibility use cases
+- **One-click deploy**: full Heroku deployment via web UI, no CLI required
 
 ---
 
@@ -94,7 +94,7 @@ You'll need:
 | `SALESFORCE_SPEECH_CONSUMER_KEY` | External Client App → Consumer Details |
 | `SALESFORCE_SPEECH_CONSUMER_SECRET` | External Client App → Consumer Details |
 
-> Full step-by-step walkthrough below. Every step uses the Salesforce and Heroku web interfaces — no terminal required.
+> Full step-by-step walkthrough below. Every step uses the Salesforce and Heroku web interfaces, with no terminal required.
 
 ---
 
@@ -221,7 +221,7 @@ Click the **Deploy to Heroku** button at the top of this README.
 1. Choose an app name and region
 2. Fill in all environment variables from your credentials checklist above
 
-> ⚠️ Both domain URLs **must** include `https://` — e.g. `https://your-domain.my.salesforce.com`
+> ⚠️ Both domain URLs **must** include `https://`, e.g. `https://your-domain.my.salesforce.com`
 
 ### Deploy
 
@@ -255,15 +255,15 @@ All management tasks work from the Heroku web dashboard at [dashboard.heroku.com
 
 ## Troubleshooting
 
-**"Failed to parse URL"** — Your domain URL is missing `https://`. Fix in Settings → Config Vars.
+**"Failed to parse URL"**: Your domain URL is missing `https://`. Fix in Settings → Config Vars.
 
-**401 Unauthorized** — Verify Consumer Key/Secret are correct. Wait 2–10 minutes after creating or modifying Connected Apps for propagation. Confirm Client Credentials Flow is enabled and the Connected App is linked to your agent (Part 2).
+**401 Unauthorized**: Verify Consumer Key/Secret are correct. Wait 2–10 minutes after creating or modifying Connected Apps for propagation. Confirm Client Credentials Flow is enabled and the Connected App is linked to your agent (Part 2).
 
-**"Agent not found"** — Verify the Agent ID, confirm the agent is activated and deployed, and confirm the Connected App is added to the agent under Connections.
+**"Agent not found"**: Verify the Agent ID, confirm the agent is activated and deployed, and confirm the Connected App is added to the agent under Connections.
 
-**Microphone doesn't work** — Grant permissions in your browser. Must be on HTTPS (Heroku provides this). On iOS, tap rather than hold to trigger the permission dialog first.
+**Microphone doesn't work**: Grant permissions in your browser. Must be on HTTPS (Heroku provides this). On iOS, tap rather than hold to trigger the permission dialog first.
 
-**No audio** — Check browser audio permissions, device volume, and iOS mute switch.
+**No audio**: Check browser audio permissions, device volume, and iOS mute switch.
 
 ---
 
