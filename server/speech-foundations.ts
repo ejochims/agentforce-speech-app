@@ -89,14 +89,14 @@ export class SpeechFoundationsClient {
 
     if (!response.ok) {
       const errorText = await response.text();
-      console.error('❌ Einstein Transcribe API error:', response.status, errorText);
+      console.error('❌ Einstein Transcribe API error:', response.status);
       throw new Error(`Einstein Transcribe API error: ${response.status} ${errorText}`);
     }
 
     const result: TranscriptionResponse = await response.json();
     const transcription = result.transcription?.[0] || '';
     
-    console.log('✅ Transcription successful:', transcription);
+    console.log('✅ Transcription successful');
     return transcription;
   }
 
@@ -114,7 +114,7 @@ export class SpeechFoundationsClient {
     });
     formData.append('request', requestConfig);
 
-    console.log('🔊 Calling Einstein Speech API (ElevenLabs)...', { text: text.substring(0, 50) + '...', voiceId });
+    console.log('Calling Einstein Speech API');
 
     const response = await fetchWithTimeout(
       'https://api.salesforce.com/einstein/platform/v1/models/transcribeInternalV1/speech-synthesis',
@@ -132,7 +132,7 @@ export class SpeechFoundationsClient {
 
     if (!response.ok) {
       const errorText = await response.text();
-      console.error('❌ Einstein Speech API error:', response.status, errorText);
+      console.error('❌ Einstein Speech API error:', response.status);
       throw new Error(`Einstein Speech API error: ${response.status} ${errorText}`);
     }
 

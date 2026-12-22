@@ -42,7 +42,7 @@ export function useTextToSpeech() {
         setAudioContext(ctx);
         console.log('✓ Audio context restored for returning user');
       } catch (error) {
-        console.error('❌ Failed to restore audio context:', error);
+        console.error('❌ Failed to restore audio context');
         setAudioEnabled(false);
         safeStorage.setItem('audioEnabled', 'false');
       }
@@ -64,7 +64,6 @@ export function useTextToSpeech() {
       if (!audioEnabledRef.current || generation !== ttsGenerationRef.current) return false;
 
       setIsTtsFetching(true);
-      console.log('🎵 Playing TTS audio:', text.substring(0, 50) + '...');
       const audioUrl = `/api/tts?text=${encodeURIComponent(text)}&voice=allison`;
 
       // --- Primary path: Web Audio API ---
@@ -116,7 +115,7 @@ export function useTextToSpeech() {
             console.log('✓ Web Audio playback started');
           });
         } catch (webAudioError) {
-          console.error('❌ Web Audio playback failed, falling back to HTMLAudioElement:', webAudioError);
+          console.error('❌ Web Audio playback failed, falling back to HTMLAudioElement');
           // Clear any orphaned source ref (may have been set before the error).
           currentBufferSourceRef.current = null;
           // isTtsFetching stays true — the HTMLAudioElement path takes over below.
@@ -269,14 +268,13 @@ export function useTextToSpeech() {
       console.log('✓ Audio context initialized');
 
       if (pendingAudioText) {
-        console.log('🎵 Playing pending audio text:', pendingAudioText.substring(0, 50) + '...');
         const played = await playTextAsAudio(pendingAudioText);
         if (played) setPendingAudioText(null);
       }
 
       return true;
     } catch (error) {
-      console.error('❌ Failed to initialize audio:', error);
+      console.error('❌ Failed to initialize audio');
       setAudioEnabled(false);
       safeStorage.setItem('audioEnabled', 'false');
       return false;

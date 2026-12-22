@@ -190,7 +190,7 @@ export default function VoiceChat() {
         setTextMessage('');
       }
     } catch (error) {
-      console.error('Error sending text message:', error);
+      console.error('Error sending text message');
     } finally {
       setIsProcessing(false);
     }

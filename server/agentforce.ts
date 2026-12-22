@@ -119,7 +119,7 @@ export class AgentforceClient {
 
       return await response.json();
     } catch (error) {
-      console.error(`Failed to make API call to ${endpoint}:`, error);
+      console.error('Agentforce API call failed');
       throw error;
     }
   }
@@ -141,7 +141,7 @@ export class AgentforceClient {
       }
     };
 
-    console.log('Starting session with payload:', JSON.stringify(payload, null, 2));
+    console.log('Starting session');
     const response: AgentforceSessionResponse = await this.makeApiCall(`/agents/${this.agentId}/sessions`, 'POST', payload);
     return response.sessionId;
   }
@@ -157,7 +157,7 @@ export class AgentforceClient {
       }
     };
 
-    console.log('Sending message payload:', JSON.stringify(payload, null, 2));
+    console.log('Sending message payload');
     const response: AgentforceMessageResponse = await this.makeApiCall(
       `/sessions/${sessionId}/messages`,
       'POST',
@@ -260,10 +260,10 @@ export class AgentforceClient {
     try {
       await this.makeApiCall(`/sessions/${sessionId}`, 'DELETE');
       this.sessionSequenceIds.delete(sessionId);
-      console.log('Session ended successfully:', sessionId);
+      console.log('Session ended successfully');
       return true;
     } catch (error) {
-      console.error('Failed to end session:', error);
+      console.error('Failed to end session');
       this.sessionSequenceIds.delete(sessionId);
       return false;
     }
@@ -273,19 +273,19 @@ export class AgentforceClient {
     let sessionId: string | null = null;
 
     try {
-      console.log('🤖 Starting chat with Agentforce agent, message:', message);
+      console.log('🤖 Starting chat with Agentforce agent');
 
       // Start a new session
       sessionId = await this.startSession();
-      console.log('Session started with ID:', sessionId);
+      console.log('Session started');
 
       // Send the message and get response
       const { text } = await this.sendMessage(sessionId, message);
-      console.log('Received response from agent:', text);
+      console.log('Received response from agent');
 
       return text;
     } catch (error: any) {
-      console.error('Error in chat with agent:', error);
+      console.error('Error in chat with agent');
 
       // Return helpful fallback message while preserving the error for debugging
       return `I tried to connect with your Agentforce agent to respond to: "${message}"
@@ -310,23 +310,23 @@ All the voice conversation infrastructure is ready - once we resolve this API co
     let sessionCreationMs: number | undefined;
 
     try {
-      console.log('🤖 Chat with Agentforce agent in conversation, message:', message);
+      console.log('🤖 Chat with Agentforce agent in conversation');
 
       // Only start a new session if we don't have one
       if (!sessionId) {
         const sessionStart = Date.now();
         sessionId = await this.startSession();
         sessionCreationMs = Date.now() - sessionStart;
-        console.log(`New session started with ID: ${sessionId} (${sessionCreationMs}ms)`);
+        console.log(`New session started (${sessionCreationMs}ms)`);
       } else {
-        console.log('Reusing existing session ID:', sessionId);
+        console.log('Reusing existing session ID');
       }
 
       // Send the message and measure processing time
       const agentStart = Date.now();
       const { text, rawResponse } = await this.sendMessage(sessionId, message);
       const agentProcessingMs = Date.now() - agentStart;
-      console.log(`Received response from agent (${agentProcessingMs}ms):`, text);
+      console.log(`Received response from agent (${agentProcessingMs}ms)`);
 
       const metadata: AgentResponseMetadata = {
         agentProcessingMs,
@@ -341,7 +341,7 @@ All the voice conversation infrastructure is ready - once we resolve this API co
 
       return { response: text, sessionId, metadata };
     } catch (error: any) {
-      console.error('Error in conversation chat with agent:', error);
+      console.error('Error in conversation chat with agent');
 
       // If session failed, it might be expired - try with a new session
       if (existingSessionId && error.message.includes('404')) {
@@ -380,7 +380,7 @@ All the voice conversation infrastructure is ready - once we resolve this API co
 
   // Method to explicitly end a conversation session
   async endConversationSession(sessionId: string): Promise<boolean> {
-    console.log('Ending conversation session:', sessionId);
+    console.log('Ending conversation session');
     return this.endSession(sessionId);
   }
 }
