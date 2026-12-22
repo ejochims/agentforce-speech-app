@@ -2,6 +2,12 @@
 
 > A voice interface for Salesforce Agentforce agents. I use it in customer meetings.
 
+> **Before deployment** — This is a single-user demo. Anyone who can reach the API can access
+> shared conversations and use the configured Salesforce connection. Put the entire site, including
+> `/api`, behind private access restricted to the intended operator. Use synthetic data and a
+> least-privileged demo org. Salesforce OAuth authenticates the server to Salesforce and does
+> not sign visitors in to this app.
+
 [![Deploy to Heroku](https://www.herokucdn.com/deploy/button.svg)](http://sfdc.co/CGEon)
 
 ---

@@ -28,7 +28,7 @@ export function useAudioRecorder({ onTranscription }: UseAudioRecorderConfig) {
   };
 
   const handleRecordingError = (error: string) => {
-    console.error('Recording error:', error);
+    console.error('Recording error');
     setIsRecording(false);
     setRecordingState('error');
     setRecordingError(error);
@@ -74,14 +74,12 @@ export function useAudioRecorder({ onTranscription }: UseAudioRecorderConfig) {
         const errorText = await sttResponse.text();
         let errorJson: any;
         try { errorJson = JSON.parse(errorText); } catch { /* not JSON */ }
-        const details = { status: sttResponse.status, body: errorJson || errorText };
-        console.error('STT API Error details:', details);
+        console.error('STT request failed');
         throw new Error(`STT failed: ${sttResponse.status} ${errorJson?.error || errorText}`);
       }
 
       const sttResult = await sttResponse.json();
       const { text, transparency } = sttResult;
-      console.log('Transcribed text:', text);
 
       if (text.trim()) {
         onTranscription(text, transparency || null);
@@ -92,7 +90,7 @@ export function useAudioRecorder({ onTranscription }: UseAudioRecorderConfig) {
       }
     } catch (error) {
       const message = error instanceof Error ? error.message : 'Failed to process recording';
-      console.error('Error processing voice:', error);
+      console.error('Error processing voice');
       setRecordingError(`Processing failed: ${message}`);
       setRecordingState('error');
     } finally {

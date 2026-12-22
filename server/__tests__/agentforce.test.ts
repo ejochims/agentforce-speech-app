@@ -120,8 +120,12 @@ describe('AgentforceClient', () => {
 
       const { AgentforceClient } = await import('../agentforce');
       const client = new AgentforceClient();
-      const result = await client.chatWithAgent('Hi');
+      const log = vi.spyOn(console, 'log');
+      const result = await client.chatWithAgent('sample private prompt');
       expect(result).toBe('Hello from agent');
+      expect(JSON.stringify(log.mock.calls)).not.toMatch(
+        /sample private prompt|Hello from agent|session-001|mock-token-xyz/
+      );
     });
 
     it('extracts text from single message format (fallback)', async () => {

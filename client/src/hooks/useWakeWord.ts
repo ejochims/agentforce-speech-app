@@ -101,7 +101,6 @@ export function useWakeWord({ enabled, isPipelineBusy, onDetected }: UseWakeWord
           if (now - lastDetectionRef.current < DETECTION_DEBOUNCE_MS) return;
           lastDetectionRef.current = now;
 
-          console.log('🎙️ Wake word detected:', transcript);
           activeRef.current = false; // prevent auto-restart during the pipeline
 
           // Override onend for THIS instance so that onDetected is called only

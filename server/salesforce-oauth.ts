@@ -100,7 +100,7 @@ export class SalesforceTokenManager {
       console.log(`✅ ${this.opts.label} OAuth token obtained successfully`);
       return this.token;
     } catch (error) {
-      console.error(`❌ Failed to get ${this.opts.label} access token:`, error);
+      console.error('Salesforce token request failed');
       throw error;
     }
   }

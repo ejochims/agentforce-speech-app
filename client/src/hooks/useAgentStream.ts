@@ -44,8 +44,7 @@ export function useAgentStream({
       onSaveTurn(response.conversationId, response.text);
     },
     onError: (error: any, variables) => {
-      const details = { message: error?.message, name: error?.name, status: error?.status };
-      console.error('Agentforce error:', details);
+      console.error('Agentforce error');
 
       if (
         error.message?.includes('Conversation not found') ||
@@ -150,7 +149,7 @@ export function useAgentStream({
             }
             onSaveTurn(convId, data.text);
           } else if (eventType === 'error') {
-            console.error('❌ Streaming agent error:', data.error);
+            console.error('❌ Streaming agent error');
             setStreamingText(null);
             setIsAgentStreaming(false);
             // Fall back to blocking request on stream error
@@ -180,7 +179,7 @@ export function useAgentStream({
         setIsAgentStreaming(false);
         return;
       }
-      console.error('❌ Stream fetch error, falling back to blocking request:', error);
+      console.error('❌ Stream fetch error, falling back to blocking request');
       setStreamingText(null);
       setIsAgentStreaming(false);
       getAgentResponse({ text: userText, conversationId: convId });

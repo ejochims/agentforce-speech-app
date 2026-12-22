@@ -65,7 +65,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       const conversations = await storage.getConversations();
       res.json(conversations);
     } catch (error) {
-      console.error('Error fetching conversations:', error);
+      console.error('Error fetching conversations');
       res.status(500).json({ error: 'Failed to fetch conversations' });
     }
   });
@@ -76,7 +76,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       const conversation = await storage.createConversation(conversationData);
       res.json(conversation);
     } catch (error: any) {
-      console.error('Error creating conversation:', error);
+      console.error('Error creating conversation');
       if (error.name === 'ZodError') {
         res.status(400).json({ error: 'Invalid conversation data', details: error.errors });
       } else {
@@ -96,7 +96,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       
       res.json(conversation);
     } catch (error) {
-      console.error('Error fetching conversation:', error);
+      console.error('Error fetching conversation');
       res.status(500).json({ error: 'Failed to fetch conversation' });
     }
   });
@@ -116,7 +116,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       await storage.updateConversationTitle(id, title);
       res.json({ ...conversation, title });
     } catch (error) {
-      console.error('Error updating conversation title:', error);
+      console.error('Error updating conversation title');
       res.status(500).json({ error: 'Failed to update conversation' });
     }
   });
@@ -127,7 +127,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       const turns = await storage.getTurnsByConversation(id);
       res.json(turns);
     } catch (error) {
-      console.error('Error fetching turns:', error);
+      console.error('Error fetching turns');
       res.status(500).json({ error: 'Failed to fetch turns' });
     }
   });
@@ -139,19 +139,19 @@ export async function registerRoutes(app: Express): Promise<Server> {
       // Validate that the conversation exists before creating a turn
       const conversation = await storage.getConversation(id);
       if (!conversation) {
-        console.log(`❌ Cannot create turn: Conversation ${id} not found`);
+        console.log(`❌ Cannot create turn: Conversation not found`);
         return res.status(404).json({ 
           error: 'Conversation not found',
           message: `Cannot create turn for non-existent conversation: ${id}`
         });
       }
       
-      console.log(`✓ Conversation ${id} exists, creating turn`);
+      console.log(`✓ Conversation exists, creating turn`);
       const turnData = insertTurnSchema.parse({ ...req.body, conversationId: id });
       const turn = await storage.createTurn(turnData);
       res.json(turn);
     } catch (error: any) {
-      console.error('Error creating turn:', error);
+      console.error('Error creating turn');
       if (error.name === 'ZodError') {
         res.status(400).json({ error: 'Invalid turn data', details: error.errors });
       } else {
@@ -169,12 +169,6 @@ export async function registerRoutes(app: Express): Promise<Server> {
         return res.status(400).json({ error: 'No audio file provided' });
       }
 
-      console.log('STT: Received file:', {
-        originalname: req.file.originalname,
-        mimetype: req.file.mimetype,
-        size: req.file.size,
-        filename: req.file.filename
-      });
 
       // Read audio file (async to avoid blocking the event loop)
       const audioBuffer = await fs.promises.readFile(req.file.path);
@@ -201,7 +195,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
         }
       });
     } catch (error) {
-      console.error('Error transcribing audio:', error);
+      console.error('Error transcribing audio');
       // Clean up file even on error
       if (req.file && fs.existsSync(req.file.path)) {
         await fs.promises.unlink(req.file.path);
@@ -276,7 +270,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
       res.send(audioBuffer);
     } catch (error) {
-      console.error('Error generating speech:', error);
+      console.error('Error generating speech');
       
       // Provide detailed error message based on error type
       let errorMessage = 'Failed to generate speech';
@@ -324,7 +318,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       
       res.send(audioBuffer);
     } catch (error) {
-      console.error('Error generating speech:', error);
+      console.error('Error generating speech');
       
       // Provide detailed error message based on error type
       let errorMessage = 'Failed to generate speech';
@@ -387,9 +381,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
         const sessionStart = Date.now();
         sessionId = await agentforceClient.startSession();
         sessionCreationMs = Date.now() - sessionStart;
-        console.log(`New streaming session started: ${sessionId} (${sessionCreationMs}ms)`);
+        console.log(`New streaming session started (${sessionCreationMs}ms)`);
       } else {
-        console.log('Reusing existing session for streaming:', sessionId);
+        console.log('Reusing existing session for streaming');
       }
 
       let fullText = '';
@@ -407,7 +401,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
             sessionPersisted = true;
           }
 
-          console.log(`✅ Streaming response complete (${agentProcessingMs}ms): ${fullText.substring(0, 80)}...`);
+          console.log(`✅ Streaming response complete (${agentProcessingMs}ms)`);
 
           sendEvent('done', {
             text: fullText,
@@ -436,12 +430,12 @@ export async function registerRoutes(app: Express): Promise<Server> {
         }
       }
     } catch (error: any) {
-      console.error('Error in streaming Agentforce endpoint:', error);
+      console.error('Error in streaming Agentforce endpoint');
       // If we created a new session but failed before persisting it, clean it up
       // to avoid leaking sessions on Salesforce.
       if (isNewSession && sessionId && !sessionPersisted) {
         agentforceClient.endSession(sessionId).catch((e) =>
-          console.error('Failed to clean up orphaned session:', e)
+          console.error('Failed to clean up orphaned session')
         );
       }
       // If headers not sent yet, send JSON error; otherwise send SSE error event
@@ -479,14 +473,14 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
       // Validate response is not undefined or empty
       if (!response || typeof response !== 'string' || response.trim() === '') {
-        console.error('❌ Agent returned invalid response:', response);
+        console.error('❌ Agent returned invalid response');
         return res.status(500).json({
           error: 'Agent response invalid',
           details: 'The agent did not provide a valid text response'
         });
       }
 
-      console.log('✅ Agent response validated:', response.substring(0, 100) + '...');
+      console.log('✅ Agent response validated');
 
       // Update conversation with sessionId if it's new or changed
       if (sessionId !== conversation.sessionId) {
@@ -520,7 +514,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
         }
       });
     } catch (error: any) {
-      console.error('Error calling Agentforce:', error);
+      console.error('Error calling Agentforce');
       res.status(500).json({
         error: 'Failed to get Agentforce response',
         details: error.message
@@ -534,7 +528,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       const settings = await storage.getSettings();
       res.json(settings);
     } catch (error) {
-      console.error('Error fetching settings:', error);
+      console.error('Error fetching settings');
       res.status(500).json({ error: 'Failed to fetch settings' });
     }
   });
@@ -545,7 +539,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       const settings = await storage.updateSettings(settingsData);
       res.json(settings);
     } catch (error: any) {
-      console.error('Error updating settings:', error);
+      console.error('Error updating settings');
       if (error.name === 'ZodError') {
         res.status(400).json({ error: 'Invalid settings data', details: error.errors });
       } else {

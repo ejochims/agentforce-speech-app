@@ -37,7 +37,6 @@ export function useConversation({ onTriggerAgent }: UseConversationConfig) {
     mutationFn: (data: { title: string; status: string; retryAgentRequest?: { text: string } }) =>
       apiRequest('/api/conversations', { method: 'POST', body: { title: data.title, status: data.status } }),
     onSuccess: (conversation: Conversation, variables) => {
-      console.log('✓ New conversation created:', conversation.id);
       setCurrentConversationId(conversation.id);
       safeStorage.setItem('currentConversationId', conversation.id);
       queryClient.invalidateQueries({ queryKey: ['/api/conversations'] });
@@ -102,7 +101,7 @@ export function useConversation({ onTriggerAgent }: UseConversationConfig) {
           triggerAgent: variables.triggerAgent ?? true,
         })));
       }
-      console.error('Error creating turn:', error);
+      console.error('Error creating turn');
     },
   });
 
@@ -117,13 +116,11 @@ export function useConversation({ onTriggerAgent }: UseConversationConfig) {
     try {
       const response = await fetch(`/api/conversations/${conversationId}`);
       if (response.ok) {
-        console.log('✓ Valid conversation found:', conversationId);
         setCurrentConversationId(conversationId);
         return true;
       }
       throw new Error(`Conversation not found: ${response.status}`);
     } catch (error) {
-      console.log('✗ Conversation validation failed:', error);
       safeStorage.removeItem('currentConversationId');
       setCurrentConversationId(null);
       return false;
@@ -137,7 +134,6 @@ export function useConversation({ onTriggerAgent }: UseConversationConfig) {
     const initializeConversation = async () => {
       const existingId = safeStorage.getItem('currentConversationId');
       if (existingId) {
-        console.log('🔍 Validating existing conversation:', existingId);
         const isValid = await validateAndSetConversation(existingId);
         if (!isValid) {
           console.log('📝 Creating new conversation after validation failed');
