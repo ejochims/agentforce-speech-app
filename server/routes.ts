@@ -250,21 +250,23 @@ export async function registerRoutes(app: Express): Promise<Server> {
       // Map voice name to ElevenLabs voice ID
       const voiceId = voiceMapping[voice as string] || voiceMapping['allison'];
 
+      // Keep repeat playback fast without letting shared caches retain speech.
+      const cachePolicy = 'private, max-age=3600';
+
       // Compute a stable ETag from the input so identical requests are served from
       // browser cache without hitting Einstein Speech at all.
       const etag = `"${crypto.createHash('sha1').update(text + (voice as string)).digest('hex')}"`;
       if (req.headers['if-none-match'] === etag) {
-        return res.status(304).end();
+        return res.set('Cache-Control', cachePolicy).status(304).end();
       }
 
       // Use Einstein Speech to synthesize
       const audioBuffer = await speechFoundationsClient.synthesizeSpeech(text, voiceId);
 
-      // Cache for 1 hour — TTS output is deterministic for a given (text, voice) pair
       res.set({
         'Content-Type': 'audio/mpeg',
         'Content-Length': audioBuffer.length.toString(),
-        'Cache-Control': 'public, max-age=3600',
+        'Cache-Control': cachePolicy,
         'ETag': etag,
       });
 

@@ -7,6 +7,11 @@
 > `/api`, behind private access restricted to the intended operator. Use synthetic data and a
 > least-privileged demo org. Salesforce OAuth authenticates the server to Salesforce and does
 > not sign visitors in to this app.
+>
+> The audio player sends speech text in the query string of GET requests to `/api/tts`.
+> Omit query strings and request bodies from proxy, hosting and monitoring logs. Check
+> the platform’s own access logs before using real data. Browsers can cache audio for
+> an hour, so use a private browser profile on a trusted device.
 
 [![Deploy to Heroku](https://www.herokucdn.com/deploy/button.svg)](http://sfdc.co/CGEon)
 

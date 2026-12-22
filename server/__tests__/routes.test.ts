@@ -1,4 +1,5 @@
-import { describe, it, expect, beforeAll, afterAll } from 'vitest';
+import { describe, it, expect, beforeAll, afterAll, vi } from 'vitest';
+import { speechFoundationsClient } from '../speech-foundations';
 import express from 'express';
 import type { Server } from 'http';
 import { registerRoutes } from '../routes';
@@ -179,6 +180,25 @@ describe('agentforce endpoints', () => {
 });
 
 describe('tts endpoint', () => {
+  it('limits speech caching to the browser, including revalidation', async () => {
+    const synth = vi.spyOn(speechFoundationsClient, 'synthesizeSpeech')
+      .mockResolvedValue(Buffer.from('sample audio'));
+    try {
+      const path = '/api/tts?text=sample';
+      const res = await api(path);
+      expect(res.status).toBe(200);
+      expect(res.headers.get('cache-control')).toBe('private, max-age=3600');
+      const etag = res.headers.get('etag');
+      expect(etag).toBeTruthy();
+      const cached = await api(path, { headers: { 'If-None-Match': etag! } });
+      expect(cached.status).toBe(304);
+      expect(cached.headers.get('cache-control')).toBe('private, max-age=3600');
+      expect(synth).toHaveBeenCalledTimes(1);
+    } finally {
+      synth.mockRestore();
+    }
+  });
+
   it('rejects missing text on GET', async () => {
     const res = await api('/api/tts');
     expect(res.status).toBe(400);
