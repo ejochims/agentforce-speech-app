@@ -114,7 +114,7 @@ const VoiceRecordButton = forwardRef<VoiceRecordButtonHandle, VoiceRecordButtonP
       const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
       setLiveStream(stream);
       onStreamChange?.(stream);
-      console.log('Got media stream:', stream);
+      console.log('Got media stream');
       
       // Force webm format for better compatibility with OpenAI Whisper
       const options: MediaRecorderOptions = {};
@@ -125,7 +125,7 @@ const VoiceRecordButton = forwardRef<VoiceRecordButtonHandle, VoiceRecordButtonP
       }
       
       const recorder = new MediaRecorder(stream, options);
-      console.log('Created MediaRecorder:', recorder, 'with options:', options);
+      console.log('Created MediaRecorder');
       
       audioChunks.current = [];
       
